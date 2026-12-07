@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pagila-spark-analytics"
+version = "0.1.0"
+description = "Spark analytics pipeline for Pagila dataset using clean architecture ports and adapters"
+requires-python = ">=3.11"
+dependencies = [
+    "pyspark==4.3.0",
+    "pydantic-settings>=2.16.4",
+]
+
+[project.optional-dependencies]
+dev = [
+    "ruff>=0.8",
+]
+
+[tool.setuptools.packages.find]
+include = ["adapters*", "analytics*", "config*", "ports*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
