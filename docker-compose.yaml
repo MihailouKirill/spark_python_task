@@ -1,0 +1,39 @@
+services:
+  postgres:
+    image: pgvector/pgvector:0.8.7-pg17
+    container_name: pagila_postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-pagila}
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-123456}
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./pagila:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${POSTGRES_DB:-pagila}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  spark-analytics:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: pagila_spark_analytics
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-pagila}
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-123456}
+      DB_DRIVER: ${DB_DRIVER:-org.postgresql.Driver}
+    volumes:
+      - ./config/jars:/app/config/jars:ro
+
+volumes:
+  pgdata:
